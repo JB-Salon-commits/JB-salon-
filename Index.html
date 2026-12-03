@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>J.B. Salon — Crafted Grooming & Timeless Style</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (Luxury Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Custom Theme Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0A',
+            charcoal: '#141414',
+            charcoalLight: '#1C1C1C',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F5D061',
+              dark: '#A67C00',
+              muted: 'rgba(212, 175, 55, 0.15)',
+            },
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'gold-glow': '0 0 30px rgba(212, 175, 55, 0.32), 0 0 60px rgba(212, 175, 55, 0.12)',
+            'gold-sm': '0 0 14px rgba(212, 175, 55, 0.25)',
+            'card': '0 10px 30px rgba(0, 0, 0, 0.6)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Subtle custom scrollbar & luxury gold gradient utilities */
+    body {
+      background-color: #0A0A0A;
+      color: #F5F5F5;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F5D061 0%, #D4AF37 50%, #B8860B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-gradient-bg {
+      background: linear-gradient(135deg, #F5D061 0%, #D4AF37 55%, #B8860B 100%);
+    }
+
+    .gold-border-subtle {
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+
+    .logo-circle-img {
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      transform: scale(1.18);
+    }
+
+    /* Custom date input dark styling */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(80%) sepia(45%) saturate(550%) hue-rotate(5deg) brightness(95%) contrast(90%);
+      cursor: pointer;
+    }
+
+    /* Smooth modal & drawer transitions */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-neutral-100 antialiased selection:bg-gold selection:text-obsidian overflow-x-hidden">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-xl border border-gold/40 bg-charcoal px-4 py-3 text-sm text-neutral-100 shadow-gold-sm transition-all">
+    <div class="flex items-center gap-3">
+      <span id="toast-icon" class="text-gold text-lg">✦</span>
+      <p id="toast-message" class="font-medium"></p>
+    </div>
+  </div>
+
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-50 border-b border-gold/20 bg-obsidian/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <!-- Brand Logo & Name -->
+      <a href="#hero" class="flex items-center gap-3 group">
+        <div class="jb-logo-slot relative h-11 w-11 overflow-hidden rounded-full border-2 border-gold shadow-gold-sm transition-transform duration-300 group-hover:scale-105 bg-obsidian"></div>
+        <div>
+          <span class="block font-serif text-lg font-bold tracking-widest gold-gradient-text sm:text-xl">J.B. SALON</span>
+          <span class="block text-[10px] uppercase tracking-[0.25em] text-neutral-400">Luxury Grooming</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden items-center gap-7 md:flex">
+        <a href="#services" class="text-sm font-medium text-neutral-300 transition hover:text-gold-light">Services</a>
+        <a href="#barbers" class="text-sm font-medium text-neutral-300 transition hover:text-gold-light">Barbers</a>
+        <a href="#booking" class="text-sm font-medium text-neutral-300 transition hover:text-gold-light">Book Now</a>
+        <button
+          type="button"
+          onclick="openBookingsDrawer()"
+          class="relative flex items-center gap-2 text-sm font-medium text-neutral-300 transition hover:text-gold-light"
+        >
+          <span>My Bookings</span>
+          <span id="nav-booking-count" class="hidden h-5 min-w-[20px] items-center justify-center rounded-full bg-gold px-1.5 text-xs font-bold text-obsidian">0</span>
+        </button>
+        <a
+          href="#booking"
+          class="gold-gradient-bg rounded-full px-5 py-2.5 text-sm font-semibold text-obsidian shadow-gold-sm transition hover:brightness-110 active:scale-95"
+        >
+          Book Now
+        </a>
+      </nav>
+
+      <!-- Mobile Actions -->
+      <div class="flex items-center gap-2 md:hidden">
+        <button
+          type="button"
+          onclick="openBookingsDrawer()"
+          class="relative rounded-full border border-gold/30 bg-charcoal px-3 py-2 text-xs font-medium text-gold-light"
+          aria-label="My Bookings"
+        >
+          Bookings
+          <span id="mobile-booking-count" class="ml-1 hidden rounded-full bg-gold px-1.5 py-0.5 text-[10px] font-bold text-obsidian">0</span>
+        </button>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          class="rounded-lg border border-gold/30 bg-charcoal p-2 text-gold-light"
+          aria-label="Toggle navigation menu"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden border-t border-gold/20 bg-charcoal px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3">
+        <a href="#services" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-200 hover:bg-obsidian hover:text-gold-light">Services</a>
+        <a href="#barbers" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-200 hover:bg-obsidian hover:text-gold-light">Master Barbers</a>
+        <a href="#booking" onclick="toggleMobileMenu()" class="rounded-lg px-3 py-2 text-sm font-medium text-neutral-200 hover:bg-obsidian hover:text-gold-light">Book Appointment</a>
+        <button
+          type="button"
+          onclick="toggleMobileMenu(); openBookingsDrawer();"
+          class="rounded-lg px-3 py-2 text-left text-sm font-medium text-gold-light hover:bg-obsidian"
+        >
+          My Bookings
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <section id="hero" class="relative overflow-hidden py-16 sm:py-24 lg:py-28">
+    <!-- Subtle Golden Ambient Background Glow -->
+    <div class="pointer-events-none absolute left-1/2 top-1/3 -z-10 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/10 blur-[120px]"></div>
+
+    <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+      <!-- Glowing Circular Official Logo -->
+      <div class="mx-auto mb-6 flex flex-col items-center justify-center">
+        <div class="jb-logo-slot relative h-44 w-44 overflow-hidden rounded-full border-[3px] border-gold shadow-gold-glow sm:h-52 sm:w-52 bg-obsidian"></div>
+      </div>
+
+      <!-- Luxury Eyebrow -->
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.35em] text-gold-light sm:text-sm">
+        ✦ Welcome to J.B. Salon ✦
+      </p>
+
+      <!-- Main Headline -->
+      <h1 class="mx-auto max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight gold-gradient-text sm:text-5xl lg:text-6xl">
+        Crafted Grooming &amp; Timeless Style
+      </h1>
+
+      <!-- Tagline -->
+      <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-neutral-300 sm:text-lg">
+        Experience precision haircuts, signature beard styling, rejuvenating spa treatments, and royal bridal grooming — tailored by master specialists in an atmosphere of pure luxury.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a
+          href="#booking"
+          class="gold-gradient-bg w-full rounded-full px-8 py-3.5 text-base font-semibold text-obsidian shadow-gold-glow transition hover:brightness-110 active:scale-95 sm:w-auto"
+        >
+          Book Appointment
+        </a>
+        <a
+          href="#services"
+          class="w-full rounded-full border border-gold/50 bg-charcoal/80 px-8 py-3.5 text-base font-medium text-gold-light transition hover:border-gold hover:bg-gold/10 sm:w-auto"
+        >
+          View Services
+        </a>
+      </div>
+
+      <!-- Quick Highlights -->
+      <div class="mx-auto mt-14 grid max-w-3xl grid-cols-3 gap-4 border-t border-gold/20 pt-8 text-center">
+        <div>
+          <p class="font-serif text-2xl font-bold text-gold-light sm:text-3xl">9+</p>
+          <p class="mt-1 text-xs text-neutral-400 sm:text-sm">Years Expertise</p>
+        </div>
+        <div class="border-x border-gold/20">
+          <p class="font-serif text-2xl font-bold text-gold-light sm:text-3xl">3</p>
+          <p class="mt-1 text-xs text-neutral-400 sm:text-sm">Master Barbers</p>
+        </div>
+        <div>
+          <p class="font-serif text-2xl font-bold text-gold-light sm:text-3xl">7</p>
+          <p class="mt-1 text-xs text-neutral-400 sm:text-sm">Luxury Services</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SERVICES MENU SECTION ==================== -->
+  <section id="services" class="border-t border-gold/15 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Our Menu</span>
+        <h2 class="mt-2 font-serif text-3xl font-bold gold-gradient-text sm:text-4xl">Signature Services</h2>
+        <p class="mt-3 text-sm text-neutral-400 sm:text-base">
+          Tap any service below to add it directly to your booking summary. Prices are in INR (₹).
+        </p>
+      </div>
+
+      <!-- Services Grid (Populated via JS for full sync with booking form) -->
+      <div id="services-grid" class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Floating Selection Summary Bar (Visible when services are selected) -->
+      <div id="services-selection-bar" class="mt-8 hidden rounded-2xl border border-gold/40 bg-charcoal p-4 shadow-gold-sm sm:px-6">
+        <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+          <div class="text-center sm:text-left">
+            <p class="text-xs uppercase tracking-widest text-gold">Selected for Booking</p>
+            <p class="mt-0.5 text-sm font-medium text-neutral-200">
+              <span id="bar-selected-count" class="font-bold text-gold-light">0</span> service(s) &bull; Estimated Total:
+              <span id="bar-selected-price" class="font-serif text-lg font-bold text-gold-light">₹0</span>
+            </p>
+          </div>
+          <a
+            href="#booking"
+            class="gold-gradient-bg w-full rounded-full px-6 py-2.5 text-center text-sm font-semibold text-obsidian transition hover:brightness-110 sm:w-auto"
+          >
+            Proceed to Booking &rarr;
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MASTER BARBERS SECTION ==================== -->
+  <section id="barbers" class="border-t border-gold/15 bg-charcoal/40 py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-xs font-semibold uppercase tracking-[0.3em] text-gold">The Specialists</span>
+        <h2 class="mt-2 font-serif text-3xl font-bold gold-gradient-text sm:text-4xl">Master Barbers</h2>
+        <p class="mt-3 text-sm text-neutral-400 sm:text-base">
+          Choose your preferred stylist. Click "Book with" to pre-select them in your appointment.
+        </p>
+      </div>
+
+      <!-- Barbers Grid -->
+      <div id="barbers-grid" class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTERACTIVE BOOKING SECTION ==================== -->
+  <section id="booking" class="border-t border-gold/15 py-16 sm:py-24">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Reserve Your Chair</span>
+        <h2 class="mt-2 font-serif text-3xl font-bold gold-gradient-text sm:text-4xl">Book Your Appointment</h2>
+        <p class="mt-3 text-sm text-neutral-400 sm:text-base">
+          Select your services, preferred master barber, date, and time slot to receive your instant Digital Booking Pass.
+        </p>
+      </div>
+
+      <!-- Booking Form Card -->
+      <form id="booking-form" novalidate class="mt-10 rounded-3xl border border-gold/30 bg-charcoal p-6 shadow-card sm:p-8 lg:p-10">
+        <!-- Inline Error Message Box -->
+        <div id="form-error" class="mb-6 hidden rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+          <span class="font-semibold text-red-400">Please check:</span> <span id="form-error-text"></span>
+        </div>
+
+        <!-- Step 1: Select Services -->
+        <div class="mb-8">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <label class="font-serif text-xl font-semibold text-gold-light">1. Select Services <span class="text-red-400">*</span></label>
+            <div class="rounded-full border border-gold/30 bg-obsidian px-4 py-1.5 text-sm">
+              <span class="text-neutral-400">Est. Total: </span>
+              <span id="live-price-display" class="font-serif font-bold text-gold-light">₹0</span>
+            </div>
+          </div>
+          <div id="booking-services-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <!-- Synced checkboxes rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 2: Choose Master Barber -->
+        <div class="mb-8">
+          <label for="barber-select" class="mb-3 block font-serif text-xl font-semibold text-gold-light">2. Choose Your Barber</label>
+          <div id="barber-radio-grid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Step 3: Date & Time Slot -->
+        <div class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- Date Picker -->
+          <div class="lg:col-span-5">
+            <label for="booking-date" class="mb-3 block font-serif text-xl font-semibold text-gold-light">3. Preferred Date <span class="text-red-400">*</span></label>
+            <input
+              type="date"
+              id="booking-date"
+              required
+              class="w-full rounded-xl border border-gold/30 bg-obsidian px-4 py-3.5 text-sm text-neutral-100 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold"
+            />
+            <p class="mt-2 text-xs text-neutral-400">Open Daily: 9:00 AM – 9:00 PM</p>
+          </div>
+
+          <!-- Time Slots -->
+          <div class="lg:col-span-7">
+            <label class="mb-3 block font-serif text-xl font-semibold text-gold-light">4. Select Time Slot <span class="text-red-400">*</span></label>
+            <div id="time-slots-grid" class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+              <!-- Time slots rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Customer Details -->
+        <div class="mb-8">
+          <h3 class="mb-4 font-serif text-xl font-semibold text-gold-light">5. Your Details</h3>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="customer-name" class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Full Name <span class="text-red-400">*</span></label>
+              <input
+                type="text"
+                id="customer-name"
+                placeholder="Enter your full name"
+                required
+                class="w-full rounded-xl border border-gold/30 bg-obsidian px-4 py-3 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold"
+              />
+            </div>
+            <div>
+              <label for="customer-phone" class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Phone Number <span class="text-red-400">*</span></label>
+              <input
+                type="tel"
+                id="customer-phone"
+                placeholder="e.g. 98765 43210"
+                required
+                class="w-full rounded-xl border border-gold/30 bg-obsidian px-4 py-3 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold"
+              />
+            </div>
+          </div>
+          <div class="mt-4">
+            <label for="customer-notes" class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-neutral-400">Hair / Style Notes (Optional)</label>
+            <textarea
+              id="customer-notes"
+              rows="2"
+              placeholder="Any specific haircut style, beard trim preference, or skin sensitivity..."
+              class="w-full rounded-xl border border-gold/30 bg-obsidian px-4 py-3 text-sm text-neutral-100 placeholder-neutral-500 outline-none transition focus:border-gold focus:ring-1 focus:ring-gold"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="flex flex-col items-center justify-between gap-4 border-t border-gold/20 pt-6 sm:flex-row">
+          <p class="text-xs text-neutral-400">
+            Instant confirmation &bull; Pay at the salon after your service.
+          </p>
+          <button
+            type="submit"
+            class="gold-gradient-bg w-full rounded-full px-8 py-4 text-base font-bold text-obsidian shadow-gold-glow transition hover:brightness-110 active:scale-95 sm:w-auto"
+          >
+            Confirm Booking
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-gold/20 bg-charcoal py-14">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 md:grid-cols-3 md:items-center">
+        <!-- Brand -->
+        <div class="flex flex-col items-center text-center md:items-start md:text-left">
+          <div class="flex items-center gap-3">
+            <div class="jb-logo-slot relative h-12 w-12 overflow-hidden rounded-full border-2 border-gold shadow-gold-sm bg-obsidian"></div>
+            <div>
+              <h3 class="font-serif text-xl font-bold tracking-widest gold-gradient-text">J.B. SALON</h3>
+              <p class="text-xs text-neutral-400">Crafted Grooming &amp; Timeless Style</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opening Hours -->
+        <div class="text-center">
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Opening Hours</p>
+          <p class="mt-2 text-sm font-medium text-neutral-200">Open Daily: 9:00 AM – 9:00 PM</p>
+          <p class="mt-1 text-xs text-neutral-400">Walk-ins &amp; Online Appointments Welcome</p>
+        </div>
+
+        <!-- Address -->
+        <div class="text-center md:text-right">
+          <p class="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Visit Us</p>
+          <p class="mt-2 text-sm text-neutral-300">
+            Near Tahasildar Office, Aska Road,<br />
+            Kukudakhandi, Ganjam, Odisha
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-10 border-t border-gold/15 pt-6 text-center text-xs text-neutral-500">
+        &copy; <span id="footer-year"></span> J.B. Salon. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== DIGITAL BOOKING PASS MODAL ==================== -->
+  <div id="pass-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div class="fade-in relative w-full max-w-md overflow-hidden rounded-3xl border-2 border-gold bg-charcoal shadow-gold-glow">
+      <!-- Top Gold Banner -->
+      <div class="gold-gradient-bg px-6 py-4 text-center text-obsidian">
+        <p class="text-[11px] font-bold uppercase tracking-[0.3em]">Official Digital Booking Pass</p>
+        <h3 class="font-serif text-2xl font-bold">Appointment Confirmed</h3>
+      </div>
+
+      <!-- Pass Body -->
+      <div class="p-6">
+        <!-- Logo & Booking ID -->
+        <div class="flex items-center justify-between border-b border-gold/20 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="jb-logo-slot relative h-12 w-12 overflow-hidden rounded-full border-2 border-gold bg-obsidian"></div>
+            <div>
+              <p class="font-serif text-base font-bold text-gold-light">J.B. SALON</p>
+              <p class="text-xs text-neutral-400">Kukudakhandi, Ganjam</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-wider text-neutral-400">Booking ID</p>
+            <p id="pass-id" class="font-mono text-base font-bold text-gold-light">#JB-0000</p>
+          </div>
+        </div>
+
+        <!-- Details Grid -->
+        <div class="mt-4 space-y-3 text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="text-neutral-400">Customer</span>
+            <span id="pass-name" class="font-semibold text-neutral-100 text-right"></span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-neutral-400">Phone</span>
+            <span id="pass-phone" class="font-medium text-neutral-200 text-right"></span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-neutral-400">Specialist</span>
+            <span id="pass-barber" class="font-semibold text-gold-light text-right"></span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-neutral-400">Date &amp; Time</span>
+            <span id="pass-datetime" class="font-semibold text-neutral-100 text-right"></span>
+          </div>
+          <div class="border-t border-gold/20 pt-3">
+            <p class="mb-1.5 text-xs uppercase tracking-wider text-neutral-400">Selected Services</p>
+            <ul id="pass-services" class="space-y-1 text-xs text-neutral-200"></ul>
+          </div>
+          <div id="pass-notes-wrap" class="hidden rounded-xl bg-obsidian/70 p-2.5 text-xs text-neutral-300">
+            <span class="font-semibold text-gold">Note:</span> <span id="pass-notes"></span>
+          </div>
+          <div class="flex items-center justify-between rounded-xl border border-gold/30 bg-obsidian px-4 py-3">
+            <span class="text-xs uppercase tracking-wider text-neutral-400">Estimated Price</span>
+            <span id="pass-price" class="font-serif text-lg font-bold text-gold-light"></span>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="mt-6 flex gap-3">
+          <button
+            type="button"
+            onclick="copyBookingId()"
+            class="flex-1 rounded-full border border-gold/50 bg-obsidian py-2.5 text-xs font-semibold text-gold-light transition hover:bg-gold/10"
+          >
+            Copy ID
+          </button>
+          <button
+            type="button"
+            onclick="closePassModal()"
+            class="gold-gradient-bg flex-1 rounded-full py-2.5 text-xs font-bold text-obsidian transition hover:brightness-110"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MY BOOKINGS SLIDE-OVER DRAWER ==================== -->
+  <div id="bookings-drawer-overlay" class="fixed inset-0 z-[70] hidden bg-black/75 backdrop-blur-sm" onclick="closeBookingsDrawer()"></div>
+  <aside
+    id="bookings-drawer"
+    class="fixed right-0 top-0 z-[75] flex h-full w-full max-w-md translate-x-full flex-col border-l border-gold/30 bg-charcoal shadow-2xl transition-transform duration-300"
+  >
+    <div class="flex items-center justify-between border-b border-gold/20 px-6 py-5">
+      <div>
+        <h3 class="font-serif text-xl font-bold gold-gradient-text">My Bookings</h3>
+        <p class="text-xs text-neutral-400">Your saved J.B. Salon appointments</p>
+      </div>
+      <button
+        type="button"
+        onclick="closeBookingsDrawer()"
+        class="rounded-full border border-gold/30 p-2 text-neutral-300 transition hover:border-gold hover:text-gold-light"
+        aria-label="Close My Bookings"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bookings List Container -->
+    <div id="my-bookings-list" class="flex-1 space-y-4 overflow-y-auto p-6">
+      <!-- Populated from localStorage -->
+    </div>
+
+    <div class="border-t border-gold/20 p-4">
+      <button
+        type="button"
+        onclick="closeBookingsDrawer(); document.getElementById('booking').scrollIntoView({behavior:'smooth'});"
+        class="gold-gradient-bg w-full rounded-full py-3 text-sm font-bold text-obsidian transition hover:brightness-110"
+      >
+        + Book New Appointment
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. SALON DATA (Exact Services, Pricing & Master Barbers)
+    // =========================================================================
+    const SERVICES = [
+      {
+        id: 'haircut-beard-wash',
+        name: 'Hair Cut, Beard & Hair Wash',
+        priceMin: 200,
+        priceMax: 200,
+        priceLabel: '₹200',
+        category: 'Hair & Beard',
+        description: 'Precision haircut, sculpted beard styling, and a refreshing hair wash.',
+      },
+      {
+        id: 'hair-spa-dandruff',
+        name: 'Hair Spa & Dandruff Treatment',
+        priceMin: 600,
+        priceMax: 1000,
+        priceLabel: '₹600 – ₹1,000',
+        category: 'Hair Care',
+        description: 'Deep nourishing spa therapy to eliminate dandruff and restore shine.',
+      },
+      {
+        id: 'acne-treatment',
+        name: 'Acne Treatment',
+        priceMin: 600,
+        priceMax: 1000,
+        priceLabel: '₹600 – ₹1,000',
+        category: 'Skin Care',
+        description: 'Targeted purifying facial treatment for clearer, healthier skin.',
+      },
+      {
+        id: 'marriage-facial',
+        name: 'Marriage Facial',
+        priceMin: 1000,
+        priceMax: 3000,
+        priceLabel: '₹1,000 – ₹3,000',
+        category: 'Wedding Special',
+        description: 'Luxury radiant glow facial tailored for grooms and wedding occasions.',
+      },
+      {
+        id: 'marriage-makeup',
+        name: 'Marriage Make Up',
+        priceMin: 2000,
+        priceMax: 2000,
+        priceLabel: '₹2,000',
+        category: 'Wedding Special',
+        description: 'Camera-ready, long-lasting wedding makeup for your special day.',
+      },
+      {
+        id: 'full-body-massage',
+        name: 'Full Body Massage (1 Hour)',
+        priceMin: 1000,
+        priceMax: 1000,
+        priceLabel: '₹1,000',
+        category: 'Relaxation',
+        description: '60-minute full-body rejuvenating massage to relieve stress and tension.',
+      },
+      {
+        id: 'pedicure',
+        name: 'Pedicure',
+        priceMin: 1000,
+        priceMax: 1500,
+        priceLabel: '₹1,000 – ₹1,500',
+        category: 'Grooming',
+        description: 'Exfoliating foot soak, nail care, and relaxing lower-leg massage.',
+      },
+    ];
+
+    const BARBERS = [
+      {
+        id: 'jaga-dakua',
+        name: 'Jaga Dakua',
+        initials: 'JD',
+        specialty: 'Specialist in Long Hair',
+        experience: '9+ Years Experience',
+        bio: 'Master stylist known for effortless layering, long hair shaping, and timeless grooming.',
+      },
+      {
+        id: 'balia-dakua',
+        name: 'Balia Dakua',
+        initials: 'BD',
+        specialty: 'Specialist in Hair Styling',
+        experience: '7+ Years Experience',
+        bio: 'Expert in modern fades, textured crops, and bespoke hair styling for every occasion.',
+      },
+      {
+        id: 'chandan-behera',
+        name: 'Chandan Behera',
+        initials: 'CB',
+        specialty: 'Specialist in Hair Styling & Beard Styling',
+        experience: '5+ Years Experience',
+        bio: 'Precision specialist combining sharp haircuts with crisp, sculpted beard detailing.',
+      },
+    ];
+
+    const TIME_SLOTS = [
+      '9:00 AM', '10:00 AM', '11:00 AM', '12:00 PM',
+      '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM',
+      '5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM', '9:00 PM'
+    ];
+
+    const STORAGE_KEY = 'jb_salon_bookings_v1';
+
+    // =========================================================================
+    // 1B. PERMANENT LOGO (logo.jpg) WITH MINIMAL GOLDEN CREST FALLBACK
+    // =========================================================================
+    function renderJBLogoSVG() {
+      return `
+        <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" class="h-full w-full block" role="img" aria-label="J.B. Salon Crest">
+          <defs>
+            <linearGradient id="jbGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFF0A8" />
+              <stop offset="35%" stop-color="#F5D061" />
+              <stop offset="70%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#9A7209" />
+            </linearGradient>
+            <radialGradient id="jbBgGrad" cx="50%" cy="45%" r="58%">
+              <stop offset="0%" stop-color="#1A150B" />
+              <stop offset="100%" stop-color="#050505" />
+            </radialGradient>
+          </defs>
+
+          <!-- Obsidian Circular Background -->
+          <circle cx="120" cy="120" r="118" fill="url(#jbBgGrad)" />
+
+          <!-- Double Metallic Gold Rings -->
+          <circle cx="120" cy="120" r="112" fill="none" stroke="url(#jbGoldGrad)" stroke-width="3.5" />
+          <circle cx="120" cy="120" r="102" fill="none" stroke="url(#jbGoldGrad)" stroke-width="1.4" stroke-opacity="0.85" />
+
+          <!-- Subtle Top Diamond Accent -->
+          <path d="M120 42 L125 48 L120 54 L115 48 Z" fill="url(#jbGoldGrad)" />
+
+          <!-- Bold Classic Serif "J.B." -->
+          <text
+            x="120"
+            y="134"
+            text-anchor="middle"
+            fill="url(#jbGoldGrad)"
+            font-family="Georgia, 'Playfair Display', serif"
+            font-weight="700"
+            font-size="68"
+            letter-spacing="3"
+          >J.B.</text>
+
+          <!-- "— SALON —" Subtitle -->
+          <line x1="48" y1="164" x2="72" y2="164" stroke="url(#jbGoldGrad)" stroke-width="1.6" stroke-linecap="round" />
+          <text
+            x="120"
+            y="170"
+            text-anchor="middle"
+            fill="url(#jbGoldGrad)"
+            font-family="Georgia, 'Playfair Display', serif"
+            font-weight="600"
+            font-size="16"
+            letter-spacing="5"
+          >SALON</text>
+          <line x1="168" y1="164" x2="192" y2="164" stroke="url(#jbGoldGrad)" stroke-width="1.6" stroke-linecap="round" />
+
+          <!-- Subtle Bottom Flourish -->
+          <line x1="92" y1="190" x2="148" y2="190" stroke="url(#jbGoldGrad)" stroke-width="1.2" stroke-opacity="0.7" />
+        </svg>
+      `;
+    }
+
+    function renderAllLogos() {
+      const slots = document.querySelectorAll('.jb-logo-slot');
+      slots.forEach((slot) => {
+        slot.innerHTML = `
+          ${renderJBLogoSVG()}
+          <img
+            src="logo.jpg"
+            alt="J.B. Salon Logo"
+            class="logo-circle-img absolute inset-0 h-full w-full"
+            onerror="this.style.display='none'"
+          />
+        `;
+      });
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let selectedServiceIds = new Set();
+    let selectedBarber = 'Any Available Specialist';
+    let selectedTimeSlot = '';
+    let currentPassBookingId = '';
+
+    // =========================================================================
+    // 3. INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
+      renderAllLogos();
+      initDatePicker();
+      renderServicesSection();
+      renderBarbersSection();
+      renderBookingServices();
+      renderBarberSelectors();
+      renderTimeSlots();
+      renderMyBookings();
+
+      document.getElementById('booking-form').addEventListener('submit', handleBookingSubmit);
+    });
+
+    function initDatePicker() {
+      const dateInput = document.getElementById('booking-date');
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+      dateInput.min = todayStr;
+      dateInput.value = todayStr;
+    }
+
+    // =========================================================================
+    // 4. PRICE CALCULATION HELPER
+    // =========================================================================
+    function formatINR(amount) {
+      return '₹' + amount.toLocaleString('en-IN');
+    }
+
+    function getEstimatedPriceString() {
+      if (selectedServiceIds.size === 0) return '₹0';
+      let minTotal = 0;
+      let maxTotal = 0;
+      SERVICES.forEach((s) => {
+        if (selectedServiceIds.has(s.id)) {
+          minTotal += s.priceMin;
+          maxTotal += s.priceMax;
+        }
+      });
+      return minTotal === maxTotal
+        ? formatINR(minTotal)
+        : `${formatINR(minTotal)} – ${formatINR(maxTotal)}`;
+    }
+
+    // =========================================================================
+    // 5. RENDER SERVICES MENU & BOOKING CHECKBOXES (SYNCED)
+    // =========================================================================
+    function renderServicesSection() {
+      const grid = document.getElementById('services-grid');
+      grid.innerHTML = SERVICES.map((service) => {
+        const isSelected = selectedServiceIds.has(service.id);
+        return `
+          <div
+            onclick="toggleService('${service.id}')"
+            role="button"
+            tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleService('${service.id}');}"
+            class="group cursor-pointer rounded-2xl border p-6 transition-all duration-200 ${
+              isSelected
+                ? 'border-gold bg-gold/10 shadow-gold-sm'
+                : 'border-gold/20 bg-charcoal hover:border-gold/50 hover:bg-charcoalLight'
+            }"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <span class="rounded-full border border-gold/30 bg-obsidian px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-gold-light">
+                ${service.category}
+              </span>
+              <span class="flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold transition ${
+                isSelected
+                  ? 'border-gold bg-gold text-obsidian'
+                  : 'border-gold/30 text-gold-light group-hover:border-gold'
+              }">
+                ${isSelected ? '✓' : '+'}
+              </span>
+            </div>
+
+            <h3 class="mt-4 font-serif text-xl font-semibold text-neutral-100 group-hover:text-gold-light transition">
+              ${service.name}
+            </h3>
+            <p class="mt-2 text-xs leading-relaxed text-neutral-400">
+              ${service.description}
+            </p>
+
+            <div class="mt-5 flex items-center justify-between border-t border-gold/15 pt-4">
+              <span class="font-serif text-lg font-bold text-gold-light">${service.priceLabel}</span>
+              <span class="text-xs font-semibold ${isSelected ? 'text-gold-light' : 'text-neutral-400 group-hover:text-gold'}">
+                ${isSelected ? 'Added to Booking' : 'Tap to Select'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateSelectionSummaries();
+    }
+
+    function renderBookingServices() {
+      const container = document.getElementById('booking-services-list');
+      container.innerHTML = SERVICES.map((service) => {
+        const isSelected = selectedServiceIds.has(service.id);
+        return `
+          <label
+            class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition ${
+              isSelected
+                ? 'border-gold bg-gold/10'
+                : 'border-gold/20 bg-obsidian hover:border-gold/40'
+            }"
+          >
+            <div class="flex items-center gap-3">
+              <input
+                type="checkbox"
+                ${isSelected ? 'checked' : ''}
+                onchange="toggleService('${service.id}')"
+                class="h-4 w-4 accent-[#D4AF37] rounded cursor-pointer"
+              />
+              <span class="text-sm font-medium text-neutral-100">${service.name}</span>
+            </div>
+            <span class="shrink-0 text-xs font-semibold text-gold-light">${service.priceLabel}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleService(serviceId) {
+      if (selectedServiceIds.has(serviceId)) {
+        selectedServiceIds.delete(serviceId);
+      } else {
+        selectedServiceIds.add(serviceId);
+      }
+      renderServicesSection();
+      renderBookingServices();
+      hideFormError();
+    }
+
+    function updateSelectionSummaries() {
+      const priceStr = getEstimatedPriceString();
+      document.getElementById('live-price-display').textContent = priceStr;
+
+      const bar = document.getElementById('services-selection-bar');
+      if (selectedServiceIds.size > 0) {
+        bar.classList.remove('hidden');
+        document.getElementById('bar-selected-count').textContent = selectedServiceIds.size;
+        document.getElementById('bar-selected-price').textContent = priceStr;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER MASTER BARBERS & BARBER SELECTOR
+    // =========================================================================
+    function renderBarbersSection() {
+      const grid = document.getElementById('barbers-grid');
+      grid.innerHTML = BARBERS.map((barber) => `
+        <div class="flex flex-col justify-between rounded-3xl border border-gold/25 bg-charcoal p-6 shadow-card transition hover:border-gold/60">
+          <div>
+            <!-- Gold Monogram Avatar -->
+            <div class="flex items-center gap-4">
+              <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-obsidian font-serif text-xl font-bold text-gold-light shadow-gold-sm">
+                ${barber.initials}
+              </div>
+              <div>
+                <h3 class="font-serif text-xl font-bold text-neutral-100">${barber.name}</h3>
+                <span class="mt-1 inline-block rounded-full bg-gold/15 px-3 py-0.5 text-xs font-semibold text-gold-light">
+                  ${barber.experience}
+                </span>
+              </div>
+            </div>
+
+            <div class="mt-5 rounded-xl border border-gold/15 bg-obsidian/70 px-4 py-3">
+              <p class="text-[11px] uppercase tracking-wider text-neutral-400">Specialty</p>
+              <p class="mt-0.5 text-sm font-semibold text-gold-light">${barber.specialty}</p>
+            </div>
+
+            <p class="mt-4 text-xs leading-relaxed text-neutral-400">
+              ${barber.bio}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="selectBarberAndScroll('${barber.name}')"
+            class="mt-6 w-full rounded-full border border-gold/60 bg-obsidian py-3 text-sm font-semibold text-gold-light transition hover:bg-gold hover:text-obsidian active:scale-95"
+          >
+            Book with ${barber.name.split(' ')[0]}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderBarberSelectors() {
+      const options = [
+        { name: 'Any Available Specialist', sub: 'Fastest availability' },
+        ...BARBERS.map((b) => ({ name: b.name, sub: b.experience })),
+      ];
+
+      const container = document.getElementById('barber-radio-grid');
+      container.innerHTML = options.map((opt) => {
+        const isSelected = selectedBarber === opt.name;
+        return `
+          <button
+            type="button"
+            onclick="selectBarber('${opt.name}')"
+            class="rounded-xl border p-3.5 text-left transition ${
+              isSelected
+                ? 'border-gold bg-gold/15 shadow-gold-sm'
+                : 'border-gold/20 bg-obsidian hover:border-gold/50'
+            }"
+          >
+            <p class="text-sm font-semibold ${isSelected ? 'text-gold-light' : 'text-neutral-100'}">${opt.name}</p>
+            <p class="mt-0.5 text-[11px] text-neutral-400">${opt.sub}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectBarber(barberName) {
+      selectedBarber = barberName;
+      renderBarberSelectors();
+    }
+
+    function selectBarberAndScroll(barberName) {
+      selectBarber(barberName);
+      showToast(`Selected ${barberName} for your appointment.`);
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. RENDER TIME SLOTS
+    // =========================================================================
+    function renderTimeSlots() {
+      const container = document.getElementById('time-slots-grid');
+      container.innerHTML = TIME_SLOTS.map((slot) => {
+        const isSelected = selectedTimeSlot === slot;
+        return `
+          <button
+            type="button"
+            onclick="selectTimeSlot('${slot}')"
+            class="rounded-xl border py-2.5 text-xs font-semibold transition sm:text-sm ${
+              isSelected
+                ? 'border-gold bg-gold text-obsidian shadow-gold-sm'
+                : 'border-gold/25 bg-obsidian text-neutral-200 hover:border-gold/60 hover:text-gold-light'
+            }"
+          >
+            ${slot}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTimeSlot(slot) {
+      selectedTimeSlot = slot;
+      renderTimeSlots();
+      hideFormError();
+    }
+
+    // =========================================================================
+    // 8. FORM VALIDATION, LOCALSTORAGE & DIGITAL BOOKING PASS
+    // =========================================================================
+    function showFormError(message) {
+      const box = document.getElementById('form-error');
+      document.getElementById('form-error-text').textContent = message;
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function hideFormError() {
+      document.getElementById('form-error').classList.add('hidden');
+    }
+
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      hideFormError();
+
+      const dateVal = document.getElementById('booking-date').value;
+      const nameVal = document.getElementById('customer-name').value.trim();
+      const phoneVal = document.getElementById('customer-phone').value.trim();
+      const notesVal = document.getElementById('customer-notes').value.trim();
+
+      if (selectedServiceIds.size === 0) {
+        return showFormError('Please select at least one service.');
+      }
+      if (!dateVal) {
+        return showFormError('Please select your preferred appointment date.');
+      }
+      if (!selectedTimeSlot) {
+        return showFormError('Please choose a time slot.');
+      }
+      if (!nameVal) {
+        return showFormError('Please enter your full name.');
+      }
+      if (!phoneVal || phoneVal.replace(/\D/g, '').length < 8) {
+        return showFormError('Please enter a valid phone number.');
+      }
+
+      const chosenServices = SERVICES.filter((s) => selectedServiceIds.has(s.id)).map((s) => ({
+        name: s.name,
+        priceLabel: s.priceLabel,
+      }));
+
+      const booking = {
+        id: '#JB-' + Math.floor(1000 + Math.random() * 9000),
+        customerName: nameVal,
+        customerPhone: phoneVal,
+        notes: notesVal,
+        barber: selectedBarber,
+        date: dateVal,
+        time: selectedTimeSlot,
+        services: chosenServices,
+        estimatedPrice: getEstimatedPriceString(),
+        createdAt: new Date().toISOString(),
+      };
+
+      saveBooking(booking);
+      openPassModal(booking);
+      renderMyBookings();
+
+      // Reset form selections cleanly
+      selectedServiceIds.clear();
+      selectedTimeSlot = '';
+      document.getElementById('customer-notes').value = '';
+      renderServicesSection();
+      renderBookingServices();
+      renderTimeSlots();
+    }
+
+    function getStoredBookings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveBooking(booking) {
+      const bookings = getStoredBookings();
+      bookings.unshift(booking);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    }
+
+    function cancelBooking(bookingId) {
+      const bookings = getStoredBookings().filter((b) => b.id !== bookingId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+      renderMyBookings();
+      showToast(`Booking ${bookingId} has been cancelled.`);
+    }
+
+    // =========================================================================
+    // 9. DIGITAL BOOKING PASS MODAL
+    // =========================================================================
+    function formatDisplayDate(dateStr) {
+      try {
+        const [y, m, d] = dateStr.split('-');
+        const dateObj = new Date(Number(y), Number(m) - 1, Number(d));
+        return dateObj.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return dateStr;
+      }
+    }
+
+    function openPassModal(booking) {
+      currentPassBookingId = booking.id;
+      document.getElementById('pass-id').textContent = booking.id;
+      document.getElementById('pass-name').textContent = booking.customerName;
+      document.getElementById('pass-phone').textContent = booking.customerPhone;
+      document.getElementById('pass-barber').textContent = booking.barber;
+      document.getElementById('pass-datetime').textContent = `${formatDisplayDate(booking.date)} • ${booking.time}`;
+      document.getElementById('pass-price').textContent = booking.estimatedPrice;
+
+      document.getElementById('pass-services').innerHTML = booking.services
+        .map((s) => `<li class="flex justify-between gap-2"><span>• ${s.name}</span><span class="text-gold-light">${s.priceLabel}</span></li>`)
+        .join('');
+
+      const notesWrap = document.getElementById('pass-notes-wrap');
+      if (booking.notes) {
+        document.getElementById('pass-notes').textContent = booking.notes;
+        notesWrap.classList.remove('hidden');
+      } else {
+        notesWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('pass-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePassModal() {
+      const modal = document.getElementById('pass-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyBookingId() {
+      if (!currentPassBookingId) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = currentPassBookingId;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${currentPassBookingId} to clipboard!`);
+      } catch {
+        showToast(`Booking ID: ${currentPassBookingId}`);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // =========================================================================
+    // 10. MY BOOKINGS DRAWER
+    // =========================================================================
+    function renderMyBookings() {
+      const bookings = getStoredBookings();
+      const list = document.getElementById('my-bookings-list');
+      const navBadge = document.getElementById('nav-booking-count');
+      const mobileBadge = document.getElementById('mobile-booking-count');
+
+      if (bookings.length > 0) {
+        navBadge.textContent = bookings.length;
+        navBadge.classList.remove('hidden');
+        navBadge.classList.add('inline-flex');
+        mobileBadge.textContent = bookings.length;
+        mobileBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+        navBadge.classList.remove('inline-flex');
+        mobileBadge.classList.add('hidden');
+      }
+
+      if (bookings.length === 0) {
+        list.innerHTML = `
+          <div class="flex flex-col items-center justify-center rounded-2xl border border-gold/15 bg-obsidian/60 p-8 text-center">
+            <span class="text-3xl text-gold/60">✦</span>
+            <p class="mt-3 font-serif text-lg text-neutral-200">No Bookings Yet</p>
+            <p class="mt-1 text-xs text-neutral-400">Your confirmed J.B. Salon appointments will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = bookings.map((b) => `
+        <div class="rounded-2xl border border-gold/25 bg-obsidian p-4">
+          <div class="flex items-center justify-between border-b border-gold/15 pb-2.5">
+            <span class="font-mono text-sm font-bold text-gold-light">${b.id}</span>
+            <span class="rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-semibold text-gold-light">Confirmed</span>
+          </div>
+          <div class="mt-3 space-y-1.5 text-xs">
+            <p class="text-neutral-200"><span class="text-neutral-400">Date:</span> ${formatDisplayDate(b.date)} at <strong class="text-gold-light">${b.time}</strong></p>
+            <p class="text-neutral-200"><span class="text-neutral-400">Barber:</span> ${b.barber}</p>
+            <p class="text-neutral-200"><span class="text-neutral-400">Services:</span> ${b.services.map((s) => s.name).join(', ')}</p>
+            <p class="text-neutral-200"><span class="text-neutral-400">Est. Total:</span> <strong class="text-gold-light">${b.estimatedPrice}</strong></p>
+          </div>
+          <div class="mt-4 flex items-center justify-end gap-2 border-t border-gold/15 pt-3">
+            <button
+              type="button"
+              onclick="viewSavedPass('${b.id}')"
+              class="rounded-full border border-gold/50 px-3.5 py-1.5 text-xs font-medium text-gold-light transition hover:bg-gold/15"
+            >
+              View Pass
+            </button>
+            <button
+              type="button"
+              onclick="cancelBooking('${b.id}')"
+              class="rounded-full border border-red-500/40 px-3.5 py-1.5 text-xs font-medium text-red-300 transition hover:bg-red-500/15"
+            >
+              Cancel Booking
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function viewSavedPass(bookingId) {
+      const booking = getStoredBookings().find((b) => b.id === bookingId);
+      if (booking) {
+        closeBookingsDrawer();
+        openPassModal(booking);
+      }
+    }
+
+    function openBookingsDrawer() {
+      renderMyBookings();
+      document.getElementById('bookings-drawer-overlay').classList.remove('hidden');
+      document.getElementById('bookings-drawer').classList.remove('translate-x-full');
+    }
+
+    function closeBookingsDrawer() {
+      document.getElementById('bookings-drawer-overlay').classList.add('hidden');
+      document.getElementById('bookings-drawer').classList.add('translate-x-full');
+    }
+
+    // =========================================================================
+    // 11. UI HELPERS (MOBILE MENU & TOAST)
+    // =========================================================================
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
